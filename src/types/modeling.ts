@@ -9,21 +9,21 @@ export type CitySlug =
   | 'kolkata';
 
 export type Division =
-  | 'Editorial'
-  | 'Runway'
-  | 'Commercial'
-  | 'Bridal & Couture'
-  | 'Digital Talent';
+  | 'Most Liked'
+  | 'Best Rated'
+  | 'Full Service'
+  | 'Avilable'
+  | 'Call Service';
 
 export type AvailabilityStatus = 'Available' | 'On Assignment' | 'By Request';
 
 export type PublishStatus = 'published' | 'draft';
 
 export type BlogCategory =
-  | 'Runway Notes'
-  | 'Casting Guide'
-  | 'Regional Spotlight'
-  | 'Editorial Behind the Scenes';
+  | 'Top Rated'
+  | 'Full Service'
+  | 'Avilable'
+  | 'Never Cancel';
 
 export interface ModelProfile {
   id: string;
