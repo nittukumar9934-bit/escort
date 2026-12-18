@@ -13,6 +13,7 @@ import {
 import { DEFAULT_SITE_CONFIG, REGIONAL_LOCATIONS } from '../data/showcaseCatalog';
 import { VALID_DIVISIONS } from '../lib/validators';
 import type { CitySlug, SiteFooterConfig } from '../types/modeling';
+import type { FooterTopic } from './FooterInfoModal';
 import type { AppRoute } from './Navbar';
 
 interface FooterProps {
@@ -21,6 +22,7 @@ interface FooterProps {
   onNavigate: (route: AppRoute) => void;
   onVisitCity: (citySlug: CitySlug) => void;
   onOpenBooking: () => void;
+  onOpenFooterTopic?: (topic: FooterTopic) => void;
   onAdminEditFooter?: () => void;
 }
 
@@ -30,6 +32,7 @@ export function Footer({
   onNavigate,
   onVisitCity,
   onOpenBooking,
+  onOpenFooterTopic,
   onAdminEditFooter,
 }: FooterProps) {
   const trustIcons = [
@@ -247,6 +250,68 @@ export function Footer({
               </button>
             </li>
           </ul>
+        </div>
+      </div>
+
+      {/* Policy, Support & Privacy Preferences Row */}
+      <div className="border-t border-white/10 py-4 px-6 bg-[#090B14]">
+        <div className="max-w-[1280px] mx-auto flex flex-wrap items-center justify-center sm:justify-between gap-x-6 gap-y-2.5 text-xs text-white/70">
+          <div className="flex flex-wrap items-center justify-center sm:justify-start gap-x-5 gap-y-2">
+            {(
+              [
+                ['support', 'Support'],
+                ['status', 'System status'],
+                ['careers', 'Careers'],
+                ['terms', 'Terms of Use'],
+                ['security', 'Report Security Issues'],
+                ['privacy', 'Privacy Policy'],
+              ] as const
+            ).map(([topicKey, label]) => (
+              <button
+                key={topicKey}
+                type="button"
+                onClick={() => onOpenFooterTopic?.(topicKey)}
+                className="hover:text-[#FF7AB4] transition-colors cursor-pointer"
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => onOpenFooterTopic?.('cookies')}
+            className="inline-flex items-center gap-2 hover:text-white transition-colors cursor-pointer shrink-0"
+          >
+            <svg
+              viewBox="0 0 30 14"
+              className="w-[30px] h-[14px] shrink-0"
+              role="img"
+              aria-label="Privacy choices icon"
+            >
+              <rect x="0.5" y="0.5" width="29" height="13" rx="6.5" fill="#0066FF" stroke="#0066FF" />
+              <path
+                d="M7 1.5h8.2L12.6 12.5H7A5.5 5.5 0 0 1 7 1.5Z"
+                fill="#FFFFFF"
+              />
+              <path
+                d="M5.4 7.2 7.2 9l3.3-3.7"
+                fill="none"
+                stroke="#0066FF"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              <path
+                d="m18.5 4.7 4 4.6m0-4.6-4 4.6"
+                fill="none"
+                stroke="#FFFFFF"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+              />
+            </svg>
+            <span>Cookie Preferences</span>
+          </button>
         </div>
       </div>
 

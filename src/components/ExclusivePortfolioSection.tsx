@@ -170,7 +170,7 @@ export function ExclusivePortfolioSection({
                     src={model.imageUrl}
                     alt={`${model.fullName} — ${model.division} model in ${model.cityLabel}`}
                     fallbackTitle={model.fullName}
-                    className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                    className="w-full h-full object-cover object-top transition-transform duration-300 group-hover:scale-[1.03]"
                   />
                 </div>
                 <div className="w-full bg-[#181E30] px-4 py-4 space-y-1">

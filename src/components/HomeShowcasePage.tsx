@@ -163,7 +163,7 @@ export function HomeShowcasePage({
             src={siteConfig.hero.backgroundImageUrl}
             alt="Kavya Atelier editorial runway showcase"
             fallbackTitle={siteConfig.header.brandName}
-            className="w-full h-full object-cover opacity-45"
+            className="w-full h-full object-cover object-[center_20%] opacity-45"
           />
           <div
             aria-hidden="true"
@@ -393,7 +393,7 @@ export function HomeShowcasePage({
             {siteConfig.proofStats.map((stat, idx) => (
               <div key={idx} className="p-5 sm:p-6">
                 <p className="font-mono text-2xl tabular-nums font-semibold text-[#D8005F]">
-                  {idx === 1 && stat.value === '09'
+                  {idx === 1 && (stat.value === '09' || stat.value === '13')
                     ? String(models.length).padStart(2, '0')
                     : stat.value}
                 </p>
@@ -472,7 +472,7 @@ export function HomeShowcasePage({
                   src={siteConfig.customArticle.coverImageUrl}
                   alt={siteConfig.customArticle.title}
                   fallbackTitle={siteConfig.customArticle.eyebrow}
-                  className="w-full h-full object-cover"
+                  className="w-full h-full object-cover object-top"
                 />
               </div>
               <div className="lg:col-span-7 p-6 sm:p-10 space-y-4">
@@ -570,7 +570,7 @@ export function HomeShowcasePage({
                     src={post.coverImageUrl}
                     alt={post.title}
                     fallbackTitle={post.category}
-                    className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+                    className="w-full h-full object-cover object-top transition-transform duration-300 group-hover:scale-[1.02]"
                   />
                 </button>
                 <div className="p-5 flex-1 flex flex-col justify-between gap-4">

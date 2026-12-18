@@ -318,7 +318,7 @@ export async function seedStarterCatalog(uid: string): Promise<{ modelsAdded: nu
   const path = 'models';
   try {
     const batch = writeBatch(db);
-    for (const model of STARTER_MODELS.slice(0, 8)) {
+    for (const model of STARTER_MODELS) {
       batch.set(doc(db, 'models', model.id), {
         fullName: model.fullName,
         slug: model.slug,

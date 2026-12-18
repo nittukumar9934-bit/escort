@@ -7,10 +7,8 @@ import { BookingModal } from './components/BookingModal';
 import { CityLocationPage } from './components/CityLocationPage';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Footer } from './components/Footer';
-import {
-  HomeQuickEditModal,
-  type QuickEditMode,
-} from './components/HomeQuickEditModal';
+import { FooterInfoModal, type FooterTopic } from './components/FooterInfoModal';
+import { HomeQuickEditModal, type QuickEditMode } from './components/HomeQuickEditModal';
 import { HomeShowcasePage } from './components/HomeShowcasePage';
 import { LocationsDirectoryPage } from './components/LocationsDirectoryPage';
 import { ModelDetailModal } from './components/ModelDetailModal';
@@ -87,6 +85,7 @@ export default function App() {
 
   const [selectedModel, setSelectedModel] = useState<ModelProfile | null>(null);
   const [quickEditMode, setQuickEditMode] = useState<QuickEditMode | null>(null);
+  const [footerTopic, setFooterTopic] = useState<FooterTopic | null>(null);
   const [bookingState, setBookingState] = useState<{
     open: boolean;
     model?: ModelProfile | null;
@@ -266,10 +265,22 @@ export default function App() {
               city: route.view === 'city' ? route.citySlug : 'mumbai',
             })
           }
+          onOpenFooterTopic={setFooterTopic}
           onAdminEditFooter={
             isAuthorizedAdmin
               ? () => setQuickEditMode({ kind: 'site', section: 'footer' })
               : undefined
+          }
+        />
+
+        <FooterInfoModal
+          topic={footerTopic}
+          onClose={() => setFooterTopic(null)}
+          onOpenBooking={() =>
+            setBookingState({
+              open: true,
+              city: route.view === 'city' ? route.citySlug : 'mumbai',
+            })
           }
         />
 

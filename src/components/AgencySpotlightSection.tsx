@@ -94,7 +94,7 @@ export function AgencySpotlightSection({
                 src={portraitSrc}
                 alt={`${featuredModel.fullName} — ${featuredModel.division} model in ${featuredModel.cityLabel}`}
                 fallbackTitle={featuredModel.fullName}
-                className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+                className="w-full h-full object-cover object-top transition-transform duration-300 group-hover:scale-[1.02]"
               />
               <div
                 aria-hidden="true"

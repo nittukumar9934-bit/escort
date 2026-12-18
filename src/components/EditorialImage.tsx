@@ -1,5 +1,15 @@
 import { useState } from 'react';
 import { Camera } from 'lucide-react';
+import { STUDIO_MEDIA_ASSETS } from '../data/showcaseCatalog';
+
+const LEGACY_IMAGE_FALLBACKS: Record<string, string> = {
+  '/src/assets/images/hero_editorial_runway_1797577466787.jpg': STUDIO_MEDIA_ASSETS.heroRunway,
+  '/src/assets/images/model_editorial_mumbai_1797577464446.jpg': STUDIO_MEDIA_ASSETS.mumbaiPortrait,
+  '/src/assets/images/model_runway_delhi_1797577464400.jpg': STUDIO_MEDIA_ASSETS.delhiPortrait,
+  '/src/assets/images/model_commercial_bengaluru_1797577464903.jpg': STUDIO_MEDIA_ASSETS.bengaluruPortrait,
+  '/src/assets/images/model_couture_kolkata_1797577466917.jpg': STUDIO_MEDIA_ASSETS.kolkataPortrait,
+  '/src/assets/images/blog_backstage_studio_1797577466428.jpg': STUDIO_MEDIA_ASSETS.backstageBlog,
+};
 
 interface EditorialImageProps {
   src: string;
@@ -12,11 +22,12 @@ export function EditorialImage({
   src,
   alt,
   fallbackTitle = 'Kavya Atelier',
-  className = 'w-full h-full object-cover',
+  className = 'w-full h-full object-cover object-top',
 }: EditorialImageProps) {
   const [failed, setFailed] = useState(false);
+  const resolvedSrc = LEGACY_IMAGE_FALLBACKS[src] || src;
 
-  if (!src || failed) {
+  if (!resolvedSrc || failed) {
     return (
       <div
         role="img"
@@ -33,7 +44,7 @@ export function EditorialImage({
 
   return (
     <img
-      src={src}
+      src={resolvedSrc}
       alt={alt}
       referrerPolicy="no-referrer"
       loading="lazy"

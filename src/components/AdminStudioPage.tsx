@@ -610,7 +610,7 @@ export function AdminStudioPage({
                       onChange={(e) =>
                         setModelForm((prev) => ({ ...prev, imageUrl: e.target.value }))
                       }
-                      placeholder="https://... or /src/assets/images/..."
+                      placeholder="https://... or /assets/aistudio/..."
                       className="w-full px-3 py-2 text-xs bg-[#FFF9FB] border border-[#F0C8DA] rounded-lg text-[#1F1219]"
                     />
                   </label>
