@@ -1,9 +1,11 @@
 import { useMemo, useState } from 'react';
+import type { User as FirebaseUser } from 'firebase/auth';
 import { ArrowLeft, ArrowRight, Clock, MapPin, Search, User } from 'lucide-react';
 import { VALID_DIVISIONS } from '../lib/validators';
 import type {
   BlogPost,
   CitySlug,
+  ClientFeedback,
   Division,
   LocationOffice,
   ModelProfile,
@@ -12,6 +14,7 @@ import { AgencySpotlightSection } from './AgencySpotlightSection';
 import { BookingFaqSection } from './BookingFaqSection';
 import { EditorialImage } from './EditorialImage';
 import { ExclusivePortfolioSection } from './ExclusivePortfolioSection';
+import { FeedbackSection } from './FeedbackSection';
 import { ModelCard } from './ModelCard';
 import { StudioCtaBanner } from './StudioCtaBanner';
 import { TrustStandardsSection } from './TrustStandardsSection';
@@ -21,6 +24,10 @@ interface CityLocationPageProps {
   locations: LocationOffice[];
   models: ModelProfile[];
   posts: BlogPost[];
+  feedbackItems: ClientFeedback[];
+  user: FirebaseUser | null;
+  isAuthorizedAdmin?: boolean;
+  onRefreshPublicData: () => Promise<void>;
   onVisitCity: (citySlug: CitySlug) => void;
   onSelectModel: (model: ModelProfile) => void;
   onBookModel: (model: ModelProfile) => void;
@@ -35,6 +42,10 @@ export function CityLocationPage({
   locations,
   models,
   posts,
+  feedbackItems,
+  user,
+  isAuthorizedAdmin = false,
+  onRefreshPublicData,
   onVisitCity,
   onSelectModel,
   onBookModel,
@@ -369,6 +380,16 @@ export function CityLocationPage({
       )}
 
       <TrustStandardsSection regionName={office.altLabel || office.cityName} />
+
+      <FeedbackSection
+        regionName={office.altLabel || office.cityName}
+        citySlugFilter={citySlug}
+        feedbackItems={feedbackItems}
+        user={user}
+        isAuthorizedAdmin={isAuthorizedAdmin}
+        onRefreshPublicData={onRefreshPublicData}
+        onOpenAdminFeedback={onGoAdmin}
+      />
 
       <BookingFaqSection
         regionName={office.altLabel || office.cityName}

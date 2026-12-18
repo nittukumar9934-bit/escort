@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import type { User } from 'firebase/auth';
 import {
   ArrowRight,
   CheckCircle2,
@@ -13,6 +14,7 @@ import { VALID_DIVISIONS } from '../lib/validators';
 import type {
   BlogPost,
   CitySlug,
+  ClientFeedback,
   Division,
   LocationOffice,
   ModelProfile,
@@ -22,6 +24,7 @@ import { AgencySpotlightSection } from './AgencySpotlightSection';
 import { BookingFaqSection } from './BookingFaqSection';
 import { EditorialImage } from './EditorialImage';
 import { ExclusivePortfolioSection } from './ExclusivePortfolioSection';
+import { FeedbackSection } from './FeedbackSection';
 import type { QuickEditMode } from './HomeQuickEditModal';
 import { ModelCard } from './ModelCard';
 import { StudioCtaBanner } from './StudioCtaBanner';
@@ -30,10 +33,13 @@ import { TrustStandardsSection } from './TrustStandardsSection';
 interface HomeShowcasePageProps {
   models: ModelProfile[];
   posts: BlogPost[];
+  feedbackItems: ClientFeedback[];
   locations: LocationOffice[];
   siteConfig?: SiteConfig;
+  user: User | null;
   isAuthorizedAdmin?: boolean;
   loading: boolean;
+  onRefreshPublicData: () => Promise<void>;
   onSelectModel: (model: ModelProfile) => void;
   onBookModel: (model: ModelProfile) => void;
   onVisitCity: (citySlug: CitySlug) => void;
@@ -47,10 +53,13 @@ interface HomeShowcasePageProps {
 export function HomeShowcasePage({
   models,
   posts,
+  feedbackItems,
   locations,
   siteConfig = DEFAULT_SITE_CONFIG,
+  user,
   isAuthorizedAdmin = false,
   loading,
+  onRefreshPublicData,
   onSelectModel,
   onBookModel,
   onVisitCity,
@@ -627,6 +636,15 @@ export function HomeShowcasePage({
             ? () => quickEdit({ kind: 'site', section: 'trust' })
             : undefined
         }
+      />
+
+      <FeedbackSection
+        regionName="India"
+        feedbackItems={feedbackItems}
+        user={user}
+        isAuthorizedAdmin={isAuthorizedAdmin}
+        onRefreshPublicData={onRefreshPublicData}
+        onOpenAdminFeedback={onGoAdmin}
       />
 
       <BookingFaqSection

@@ -9,6 +9,7 @@ import {
   MapPin,
   Plus,
   Sparkles,
+  Star,
   Trash2,
 } from 'lucide-react';
 import {
@@ -23,19 +24,24 @@ import {
 } from '../lib/firebase';
 import {
   createBlogPost,
+  createFeedbackEntry,
   createModelProfile,
   deleteBlogPost,
+  deleteFeedbackEntry,
   deleteModelProfile,
   fetchAllBlogPostsAdmin,
+  fetchAllFeedbackAdmin,
   fetchAllModelsAdmin,
   saveLocationOffice,
   seedStarterCatalog,
   updateBlogPost,
+  updateFeedbackEntry,
   updateModelProfile,
 } from '../lib/repository';
 import {
   type BlogInput,
   compressImageToDataUrl,
+  type FeedbackInput,
   type ModelInput,
   VALID_AVAILABILITIES,
   VALID_BLOG_CATEGORIES,
@@ -47,6 +53,7 @@ import type {
   BlogCategory,
   BlogPost,
   CitySlug,
+  ClientFeedback,
   Division,
   LocationOffice,
   ModelProfile,
@@ -67,7 +74,7 @@ interface AdminStudioPageProps {
   onGoHome: () => void;
 }
 
-type AdminTab = 'models' | 'blog' | 'site' | 'locations';
+type AdminTab = 'models' | 'blog' | 'feedback' | 'site' | 'locations';
 
 function createBlankModelForm(citySlug: CitySlug = 'delhi'): ModelInput {
   const loc = LOCATION_MAP[citySlug];
@@ -104,6 +111,19 @@ function createBlankBlogForm(): BlogInput {
   };
 }
 
+function createBlankFeedbackForm(): FeedbackInput {
+  return {
+    reviewerName: '',
+    roleOrCompany: '',
+    citySlug: 'mumbai',
+    division: 'Editorial',
+    rating: 5,
+    campaignTitle: '',
+    comment: '',
+    status: 'published',
+  };
+}
+
 export function AdminStudioPage({
   user,
   authReady,
@@ -117,6 +137,7 @@ export function AdminStudioPage({
   const [tab, setTab] = useState<AdminTab>('models');
   const [adminModels, setAdminModels] = useState<ModelProfile[]>([]);
   const [adminPosts, setAdminPosts] = useState<BlogPost[]>([]);
+  const [adminFeedbackList, setAdminFeedbackList] = useState<ClientFeedback[]>([]);
   const [loadingList, setLoadingList] = useState(false);
 
   const [editingModelId, setEditingModelId] = useState<string | null>(null);
@@ -124,6 +145,9 @@ export function AdminStudioPage({
 
   const [editingPostId, setEditingPostId] = useState<string | null>(null);
   const [blogForm, setBlogForm] = useState<BlogInput>(() => createBlankBlogForm());
+
+  const [editingFeedbackId, setEditingFeedbackId] = useState<string | null>(null);
+  const [feedbackForm, setFeedbackForm] = useState<FeedbackInput>(() => createBlankFeedbackForm());
 
   const [selectedOfficeSlug, setSelectedOfficeSlug] = useState<CitySlug>('noida');
   const [officeForm, setOfficeForm] = useState<LocationOffice>(() => LOCATION_MAP.noida);
@@ -140,12 +164,14 @@ export function AdminStudioPage({
     if (!isAuthorizedAdmin) return;
     setLoadingList(true);
     try {
-      const [mList, pList] = await Promise.all([
+      const [mList, pList, fList] = await Promise.all([
         fetchAllModelsAdmin(),
         fetchAllBlogPostsAdmin(),
+        fetchAllFeedbackAdmin(),
       ]);
       setAdminModels(mList);
       setAdminPosts(pList);
+      setAdminFeedbackList(fList);
     } catch (err) {
       setFeedback({
         type: 'error',
@@ -321,6 +347,66 @@ export function AdminStudioPage({
       setFeedback({
         type: 'error',
         text: err instanceof Error ? err.message : 'Could not delete article.',
+      });
+    }
+  };
+
+  const handleSaveFeedbackItem = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!user) return;
+    setSaving(true);
+    setFeedback(null);
+    try {
+      if (editingFeedbackId) {
+        await updateFeedbackEntry(editingFeedbackId, feedbackForm);
+        setFeedback({ type: 'success', text: `Updated review from ${feedbackForm.reviewerName}.` });
+      } else {
+        await createFeedbackEntry(user.uid, feedbackForm);
+        setFeedback({ type: 'success', text: `Added review from ${feedbackForm.reviewerName}.` });
+      }
+      setEditingFeedbackId(null);
+      setFeedbackForm(createBlankFeedbackForm());
+      await Promise.all([loadAdminRecords(), onRefreshPublicData()]);
+    } catch (err) {
+      setFeedback({
+        type: 'error',
+        text: err instanceof Error ? err.message : 'Could not save client feedback.',
+      });
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleEditFeedbackItem = (item: ClientFeedback) => {
+    setEditingFeedbackId(item.id);
+    setFeedbackForm({
+      reviewerName: item.reviewerName,
+      roleOrCompany: item.roleOrCompany,
+      citySlug: item.citySlug,
+      division: item.division,
+      rating: item.rating,
+      campaignTitle: item.campaignTitle,
+      comment: item.comment,
+      status: item.status,
+    });
+    setTab('feedback');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleDeleteFeedbackItem = async (item: ClientFeedback) => {
+    setFeedback(null);
+    try {
+      await deleteFeedbackEntry(item.id);
+      if (editingFeedbackId === item.id) {
+        setEditingFeedbackId(null);
+        setFeedbackForm(createBlankFeedbackForm());
+      }
+      setFeedback({ type: 'success', text: `Removed review by ${item.reviewerName}.` });
+      await Promise.all([loadAdminRecords(), onRefreshPublicData()]);
+    } catch (err) {
+      setFeedback({
+        type: 'error',
+        text: err instanceof Error ? err.message : 'Could not delete feedback entry.',
       });
     }
   };
@@ -526,6 +612,17 @@ export function AdminStudioPage({
             }`}
           >
             Blog / Articles ({adminPosts.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => setTab('feedback')}
+            className={`px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer ${
+              tab === 'feedback'
+                ? 'bg-[#D8005F] text-white'
+                : 'bg-white border border-[#F4D6E4] text-[#593F4C] hover:text-[#D8005F]'
+            }`}
+          >
+            Client Feedback ({adminFeedbackList.length})
           </button>
           <button
             type="button"
@@ -1369,6 +1466,247 @@ export function AdminStudioPage({
               initialSection="hero"
               onSave={onSaveSiteConfig}
             />
+          </div>
+        )}
+
+        {/* TAB 5: CLIENT FEEDBACK */}
+        {tab === 'feedback' && (
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            <form
+              onSubmit={handleSaveFeedbackItem}
+              className="lg:col-span-6 bg-white border border-[#F4D6E4] rounded-2xl p-6 sm:p-7 space-y-5"
+            >
+              <div className="flex items-center justify-between gap-4 border-b border-[#FAECF2] pb-4">
+                <h2 className="font-editorial text-2xl font-semibold text-[#1F1219]">
+                  {editingFeedbackId ? 'Edit Client Feedback' : 'Add Client Testimonial'}
+                </h2>
+                {editingFeedbackId && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setEditingFeedbackId(null);
+                      setFeedbackForm(createBlankFeedbackForm());
+                    }}
+                    className="text-xs underline text-[#D8005F] cursor-pointer"
+                  >
+                    Cancel Edit
+                  </button>
+                )}
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <label className="block space-y-1 text-xs font-medium text-[#3D2632]">
+                  <span>Reviewer Name</span>
+                  <input
+                    type="text"
+                    required
+                    value={feedbackForm.reviewerName}
+                    onChange={(e) =>
+                      setFeedbackForm((prev) => ({ ...prev, reviewerName: e.target.value }))
+                    }
+                    placeholder="Meera Sanghvi"
+                    className="w-full px-3 py-2 text-sm bg-[#FFF9FB] border border-[#F0C8DA] rounded-lg"
+                  />
+                </label>
+
+                <label className="block space-y-1 text-xs font-medium text-[#3D2632]">
+                  <span>Role &amp; Organization</span>
+                  <input
+                    type="text"
+                    required
+                    value={feedbackForm.roleOrCompany}
+                    onChange={(e) =>
+                      setFeedbackForm((prev) => ({ ...prev, roleOrCompany: e.target.value }))
+                    }
+                    placeholder="Creative Director, Solis Atelier"
+                    className="w-full px-3 py-2 text-sm bg-[#FFF9FB] border border-[#F0C8DA] rounded-lg"
+                  />
+                </label>
+              </div>
+
+              <label className="block space-y-1 text-xs font-medium text-[#3D2632]">
+                <span>Campaign / Shoot Reference</span>
+                <input
+                  type="text"
+                  required
+                  value={feedbackForm.campaignTitle}
+                  onChange={(e) =>
+                    setFeedbackForm((prev) => ({ ...prev, campaignTitle: e.target.value }))
+                  }
+                  placeholder="Autumn Couture Showcase"
+                  className="w-full px-3 py-2 text-sm bg-[#FFF9FB] border border-[#F0C8DA] rounded-lg"
+                />
+              </label>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <label className="block space-y-1 text-xs font-medium text-[#3D2632]">
+                  <span>City Hub</span>
+                  <select
+                    value={feedbackForm.citySlug}
+                    onChange={(e) =>
+                      setFeedbackForm((prev) => ({
+                        ...prev,
+                        citySlug: e.target.value as CitySlug | 'all',
+                      }))
+                    }
+                    className="w-full px-3 py-2 text-sm bg-[#FFF9FB] border border-[#F0C8DA] rounded-lg"
+                  >
+                    <option value="all">All India</option>
+                    {REGIONAL_LOCATIONS.map((loc) => (
+                      <option key={loc.slug} value={loc.slug}>
+                        {loc.cityName}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+
+                <label className="block space-y-1 text-xs font-medium text-[#3D2632]">
+                  <span>Division</span>
+                  <select
+                    value={feedbackForm.division}
+                    onChange={(e) =>
+                      setFeedbackForm((prev) => ({
+                        ...prev,
+                        division: e.target.value as Division,
+                      }))
+                    }
+                    className="w-full px-3 py-2 text-sm bg-[#FFF9FB] border border-[#F0C8DA] rounded-lg"
+                  >
+                    {VALID_DIVISIONS.map((div) => (
+                      <option key={div} value={div}>
+                        {div}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+
+                <label className="block space-y-1 text-xs font-medium text-[#3D2632]">
+                  <span>Status</span>
+                  <select
+                    value={feedbackForm.status}
+                    onChange={(e) =>
+                      setFeedbackForm((prev) => ({
+                        ...prev,
+                        status: e.target.value as PublishStatus,
+                      }))
+                    }
+                    className="w-full px-3 py-2 text-sm bg-[#FFF9FB] border border-[#F0C8DA] rounded-lg"
+                  >
+                    {VALID_STATUSES.map((st) => (
+                      <option key={st} value={st}>
+                        {st}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+
+              <div className="space-y-1">
+                <span className="block text-xs font-medium text-[#3D2632]">Star Rating</span>
+                <div className="flex items-center gap-1.5">
+                  {[1, 2, 3, 4, 5].map((starVal) => (
+                    <button
+                      key={starVal}
+                      type="button"
+                      onClick={() => setFeedbackForm((prev) => ({ ...prev, rating: starVal }))}
+                      className="p-1 cursor-pointer"
+                    >
+                      <Star
+                        className={`w-5 h-5 ${
+                          starVal <= feedbackForm.rating
+                            ? 'fill-[#D8005F] text-[#D8005F]'
+                            : 'text-[#E3C1D1]'
+                        }`}
+                      />
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <label className="block space-y-1 text-xs font-medium text-[#3D2632]">
+                <span>Feedback Message</span>
+                <textarea
+                  rows={4}
+                  required
+                  minLength={12}
+                  maxLength={600}
+                  value={feedbackForm.comment}
+                  onChange={(e) =>
+                    setFeedbackForm((prev) => ({ ...prev, comment: e.target.value }))
+                  }
+                  placeholder="Describe booking responsiveness, portfolio accuracy, and shoot outcomes..."
+                  className="w-full px-3 py-2 text-sm bg-[#FFF9FB] border border-[#F0C8DA] rounded-lg"
+                />
+              </label>
+
+              <button
+                type="submit"
+                disabled={saving}
+                className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full text-xs font-bold bg-[#D8005F] text-white hover:bg-[#B80050] disabled:opacity-50 transition-colors cursor-pointer"
+              >
+                <Plus className="w-4 h-4" />
+                <span>
+                  {saving
+                    ? 'Saving...'
+                    : editingFeedbackId
+                    ? 'Update Client Feedback'
+                    : 'Publish Client Feedback'}
+                </span>
+              </button>
+            </form>
+
+            <div className="lg:col-span-6 space-y-4">
+              <h3 className="font-editorial text-2xl font-semibold text-[#1F1219]">
+                Stored Feedback ({adminFeedbackList.length})
+              </h3>
+              {adminFeedbackList.length === 0 ? (
+                <div className="bg-white border border-[#F4D6E4] rounded-2xl p-8 text-sm text-[#593F4C]">
+                  No feedback saved in Firestore yet. Public visitors see the starter reviews until you or verified clients submit entries here.
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  {adminFeedbackList.map((item) => (
+                    <div
+                      key={item.id}
+                      className="bg-white border border-[#F4D6E4] rounded-xl p-4 space-y-2.5"
+                    >
+                      <div className="flex items-start justify-between gap-3">
+                        <div>
+                          <p className="font-semibold text-sm text-[#1F1219]">
+                            {item.reviewerName} ·{' '}
+                            <span className="font-mono tabular-nums text-[#D8005F]">
+                              {item.rating}.0 / 5
+                            </span>
+                          </p>
+                          <p className="text-xs text-[#593F4C]">
+                            {item.roleOrCompany} · {item.division} · {item.status}
+                          </p>
+                        </div>
+                        <div className="flex items-center gap-2 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => handleEditFeedbackItem(item)}
+                            className="inline-flex items-center gap-1 text-xs font-medium text-[#1F1219] hover:text-[#D8005F] cursor-pointer"
+                          >
+                            <Edit3 className="w-3.5 h-3.5" />
+                            <span>Edit</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => void handleDeleteFeedbackItem(item)}
+                            className="inline-flex items-center gap-1 text-xs font-medium text-[#9E0045] hover:underline cursor-pointer"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                            <span>Delete</span>
+                          </button>
+                        </div>
+                      </div>
+                      <p className="text-xs text-[#3D2632] leading-relaxed">“{item.comment}”</p>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
         )}
       </div>

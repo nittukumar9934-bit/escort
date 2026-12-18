@@ -207,6 +207,22 @@ export interface SiteFooterConfig {
   regionsSummary: string;
 }
 
+export interface ClientFeedback {
+  id: string;
+  reviewerName: string;
+  roleOrCompany: string;
+  citySlug: CitySlug | 'all';
+  division: Division;
+  rating: number;
+  campaignTitle: string;
+  comment: string;
+  status: PublishStatus;
+  authorId: string;
+  createdAt?: string;
+  updatedAt?: string;
+  source?: 'firestore' | 'starter';
+}
+
 export interface SiteConfig {
   header: SiteHeaderConfig;
   hero: SiteHeroConfig;

@@ -187,6 +187,45 @@ export async function compressImageToDataUrl(file: File): Promise<string> {
   }
 }
 
+export interface FeedbackInput {
+  reviewerName: string;
+  roleOrCompany: string;
+  citySlug: CitySlug | 'all';
+  division: Division;
+  rating: number;
+  campaignTitle: string;
+  comment: string;
+  status: PublishStatus;
+}
+
+export function validateFeedbackInput(input: FeedbackInput): string | null {
+  if (input.reviewerName.trim().length < 2 || input.reviewerName.trim().length > 80) {
+    return 'Your name must be between 2 and 80 characters.';
+  }
+  if (input.roleOrCompany.trim().length < 2 || input.roleOrCompany.trim().length > 100) {
+    return 'Role or brand name must be between 2 and 100 characters.';
+  }
+  if (input.citySlug !== 'all' && !VALID_CITY_SLUGS.includes(input.citySlug)) {
+    return 'Please select a valid city hub.';
+  }
+  if (!VALID_DIVISIONS.includes(input.division)) {
+    return 'Please select a valid modeling division.';
+  }
+  if (!Number.isInteger(input.rating) || input.rating < 1 || input.rating > 5) {
+    return 'Rating must be between 1 and 5 stars.';
+  }
+  if (input.campaignTitle.trim().length < 2 || input.campaignTitle.trim().length > 100) {
+    return 'Campaign or booking reference must be between 2 and 100 characters.';
+  }
+  if (input.comment.trim().length < 12 || input.comment.trim().length > 600) {
+    return 'Feedback message must be between 12 and 600 characters.';
+  }
+  if (!VALID_STATUSES.includes(input.status)) {
+    return 'Invalid publication status.';
+  }
+  return null;
+}
+
 export function validateSiteConfig(config: import('../types/modeling').SiteConfig): string | null {
   if (!config.header.brandName.trim()) return 'Header brand name cannot be empty.';
   if (!config.hero.titlePrefix.trim()) return 'Hero title cannot be empty.';

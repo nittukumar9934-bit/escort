@@ -1,6 +1,7 @@
 import type {
   BlogPost,
   CitySlug,
+  ClientFeedback,
   LocationOffice,
   ModelProfile,
   SiteConfig,
@@ -497,6 +498,65 @@ export const STARTER_BLOG_POSTS: BlogPost[] = [
       'Over the past twelve months, some of the country’s most refined lookbook campaigns have emerged outside traditional coastal studios. In Bengaluru (Indiranagar), contemporary womenswear and clean skincare brands are commissioning intimate, daylight-driven shoots featuring understated drape and warm travertine palettes.\n\nSimultaneously, textile ateliers in Ahmedabad and Surat are elevating ethnic catalogue production into museum-grade editorial monographs. By uniting precise tailoring measurements with calm architectural backdrops, regional campaigns now compete directly with international seasonal publications.',
     authorName: 'Nandini Rao',
     readMinutes: 3,
+    status: 'published',
+    authorId: 'starter',
+    source: 'starter',
+  },
+];
+
+export const STARTER_FEEDBACK: ClientFeedback[] = [
+  {
+    id: 'fb-mumbai-solis',
+    reviewerName: 'Meera Sanghvi',
+    roleOrCompany: 'Creative Director, Solis Atelier',
+    citySlug: 'mumbai',
+    division: 'Editorial',
+    rating: 5,
+    campaignTitle: 'Bandra Resort Print Lookbook',
+    comment:
+      'We booked three editorial models through the Bandra West studio desk with 36 hours notice. Every comp card matched set measurements accurately, and the call sheet execution saved our production half a studio day.',
+    status: 'published',
+    authorId: 'starter',
+    source: 'starter',
+  },
+  {
+    id: 'fb-noida-loom',
+    reviewerName: 'Devansh Bhatia',
+    roleOrCompany: 'Head of Production, Loom & Clay D2C',
+    citySlug: 'noida',
+    division: 'Commercial',
+    rating: 5,
+    campaignTitle: 'Film City 42-Look Seasonal Catalog',
+    comment:
+      'Coordinating a two-day D2C e-commerce shoot in Noida Sector 16A was effortless. The talent arrived wardrobe-briefed and kept consistent pacing across 42 outfit changes without rushing lighting setups.',
+    status: 'published',
+    authorId: 'starter',
+    source: 'starter',
+  },
+  {
+    id: 'fb-delhi-mehrauli',
+    reviewerName: 'Kabir Malhotra',
+    roleOrCompany: 'Runway Producer, Mehrauli Design Guild',
+    citySlug: 'delhi',
+    division: 'Runway',
+    rating: 5,
+    campaignTitle: 'South Delhi Autumn Bridal Showcase',
+    comment:
+      'Outstanding runway discipline and walk rehearsal coordination from the New Delhi office. Fittings ran strictly on schedule and final backstage lineup changes were handled with complete composure.',
+    status: 'published',
+    authorId: 'starter',
+    source: 'starter',
+  },
+  {
+    id: 'fb-bengaluru-verve',
+    reviewerName: 'Anjali Nair',
+    roleOrCompany: 'Brand Lead, Verve Botanicals',
+    citySlug: 'bengaluru',
+    division: 'Commercial',
+    rating: 5,
+    campaignTitle: 'Indiranagar Clean Beauty Campaign',
+    comment:
+      'Transparent rate terms and genuinely authentic unretouched polaroids made shortlisting effortless. Our Indiranagar daylight skincare shoot wrapped two hours ahead of schedule.',
     status: 'published',
     authorId: 'starter',
     source: 'starter',

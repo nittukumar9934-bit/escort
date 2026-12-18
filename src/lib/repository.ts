@@ -17,11 +17,13 @@ import {
   LOCATION_MAP,
   REGIONAL_LOCATIONS,
   STARTER_BLOG_POSTS,
+  STARTER_FEEDBACK,
   STARTER_MODELS,
 } from '../data/showcaseCatalog';
 import type {
   BlogPost,
   CitySlug,
+  ClientFeedback,
   LocationOffice,
   ModelProfile,
   SiteConfig,
@@ -29,10 +31,12 @@ import type {
 import { db, handleFirestoreError, OperationType } from './firebase';
 import {
   type BlogInput,
+  type FeedbackInput,
   generateDocId,
   type ModelInput,
   toSlug,
   validateBlogInput,
+  validateFeedbackInput,
   validateModelInput,
   validateSiteConfig,
 } from './validators';
@@ -358,10 +362,126 @@ export async function seedStarterCatalog(uid: string): Promise<{ modelsAdded: nu
         updatedAt: serverTimestamp(),
       });
     }
+    for (const item of STARTER_FEEDBACK) {
+      batch.set(doc(db, 'feedback', item.id), {
+        reviewerName: item.reviewerName,
+        roleOrCompany: item.roleOrCompany,
+        citySlug: item.citySlug,
+        division: item.division,
+        rating: item.rating,
+        campaignTitle: item.campaignTitle,
+        comment: item.comment,
+        status: 'published',
+        authorId: uid,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+    }
     await batch.commit();
     return { modelsAdded: STARTER_MODELS.length, postsAdded: STARTER_BLOG_POSTS.length };
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, path);
+  }
+}
+
+export async function fetchPublishedFeedback(): Promise<ClientFeedback[]> {
+  const path = 'feedback';
+  try {
+    const q = query(
+      collection(db, path),
+      where('status', '==', 'published'),
+      limit(30)
+    );
+    const snap = await getDocs(q);
+    return snap.docs.map((d) => ({
+      ...(d.data() as Omit<ClientFeedback, 'id'>),
+      id: d.id,
+      source: 'firestore',
+    }));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, path);
+  }
+}
+
+export async function fetchAllFeedbackAdmin(): Promise<ClientFeedback[]> {
+  const path = 'feedback';
+  try {
+    const q = query(collection(db, path), limit(40));
+    const snap = await getDocs(q);
+    return snap.docs.map((d) => ({
+      ...(d.data() as Omit<ClientFeedback, 'id'>),
+      id: d.id,
+      source: 'firestore',
+    }));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, path);
+  }
+}
+
+export async function createFeedbackEntry(
+  uid: string,
+  input: FeedbackInput
+): Promise<string> {
+  const err = validateFeedbackInput(input);
+  if (err) throw new Error(err);
+
+  const id = generateDocId('fb');
+  const path = `feedback/${id}`;
+  const payload = {
+    reviewerName: input.reviewerName.trim(),
+    roleOrCompany: input.roleOrCompany.trim(),
+    citySlug: input.citySlug,
+    division: input.division,
+    rating: input.rating,
+    campaignTitle: input.campaignTitle.trim(),
+    comment: input.comment.trim(),
+    status: input.status,
+    authorId: uid,
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+  };
+
+  try {
+    await setDoc(doc(db, 'feedback', id), payload);
+    return id;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.CREATE, path);
+  }
+}
+
+export async function updateFeedbackEntry(
+  id: string,
+  input: FeedbackInput
+): Promise<void> {
+  const err = validateFeedbackInput(input);
+  if (err) throw new Error(err);
+
+  const path = `feedback/${id}`;
+  const payload = {
+    reviewerName: input.reviewerName.trim(),
+    roleOrCompany: input.roleOrCompany.trim(),
+    citySlug: input.citySlug,
+    division: input.division,
+    rating: input.rating,
+    campaignTitle: input.campaignTitle.trim(),
+    comment: input.comment.trim(),
+    status: input.status,
+    updatedAt: serverTimestamp(),
+  };
+
+  try {
+    await updateDoc(doc(db, 'feedback', id), payload);
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, path);
+  }
+}
+
+export async function deleteFeedbackEntry(id: string): Promise<void> {
+  const path = `feedback/${id}`;
+  try {
+    await deleteDoc(doc(db, 'feedback', id));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, path);
   }
 }
 

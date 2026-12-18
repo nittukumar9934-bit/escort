@@ -17,12 +17,14 @@ import {
   DEFAULT_SITE_CONFIG,
   REGIONAL_LOCATIONS,
   STARTER_BLOG_POSTS,
+  STARTER_FEEDBACK,
   STARTER_MODELS,
 } from './data/showcaseCatalog';
 import { auth, PRIMARY_ADMIN_EMAIL, testConnection } from './lib/firebase';
 import {
   fetchLocationOffices,
   fetchPublishedBlogPosts,
+  fetchPublishedFeedback,
   fetchPublishedModels,
   fetchSiteConfig,
   saveSiteConfig,
@@ -31,6 +33,7 @@ import { VALID_CITY_SLUGS } from './lib/validators';
 import type {
   BlogPost,
   CitySlug,
+  ClientFeedback,
   LocationOffice,
   ModelProfile,
   SiteConfig,
@@ -79,6 +82,7 @@ export default function App() {
 
   const [dbModels, setDbModels] = useState<ModelProfile[]>([]);
   const [dbPosts, setDbPosts] = useState<BlogPost[]>([]);
+  const [dbFeedback, setDbFeedback] = useState<ClientFeedback[]>([]);
   const [locations, setLocations] = useState<LocationOffice[]>(REGIONAL_LOCATIONS);
   const [siteConfig, setSiteConfig] = useState<SiteConfig>(DEFAULT_SITE_CONFIG);
   const [loading, setLoading] = useState(true);
@@ -125,14 +129,16 @@ export default function App() {
   const refreshPublicData = useCallback(async () => {
     setLoading(true);
     try {
-      const [modelsRes, postsRes, officesRes, configRes] = await Promise.all([
+      const [modelsRes, postsRes, feedbackRes, officesRes, configRes] = await Promise.all([
         fetchPublishedModels().catch(() => []),
         fetchPublishedBlogPosts().catch(() => []),
+        fetchPublishedFeedback().catch(() => []),
         fetchLocationOffices().catch(() => REGIONAL_LOCATIONS),
         fetchSiteConfig().catch(() => DEFAULT_SITE_CONFIG),
       ]);
       setDbModels(modelsRes);
       setDbPosts(postsRes);
+      setDbFeedback(feedbackRes);
       setLocations(officesRes);
       setSiteConfig(configRes);
     } finally {
@@ -165,6 +171,12 @@ export default function App() {
     return [...dbPosts, ...fallbacks];
   }, [dbPosts]);
 
+  const allFeedback = useMemo(() => {
+    const dbIds = new Set(dbFeedback.map((f) => f.id));
+    const fallbacks = STARTER_FEEDBACK.filter((f) => !dbIds.has(f.id));
+    return [...dbFeedback, ...fallbacks];
+  }, [dbFeedback]);
+
   return (
     <ErrorBoundary>
       <div className="min-h-screen flex flex-col bg-white text-[#1F1219]">
@@ -185,10 +197,13 @@ export default function App() {
             <HomeShowcasePage
               models={allModels}
               posts={allPosts}
+              feedbackItems={allFeedback}
               locations={locations}
               siteConfig={siteConfig}
+              user={user}
               isAuthorizedAdmin={isAuthorizedAdmin}
               loading={loading}
+              onRefreshPublicData={refreshPublicData}
               onSelectModel={setSelectedModel}
               onBookModel={(model) =>
                 setBookingState({ open: true, model, city: model.citySlug })
@@ -217,6 +232,10 @@ export default function App() {
               locations={locations}
               models={allModels}
               posts={allPosts}
+              feedbackItems={allFeedback}
+              user={user}
+              isAuthorizedAdmin={isAuthorizedAdmin}
+              onRefreshPublicData={refreshPublicData}
               onVisitCity={(citySlug) => navigate({ view: 'city', citySlug })}
               onSelectModel={setSelectedModel}
               onBookModel={(model) =>
