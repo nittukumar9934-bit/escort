@@ -1,0 +1,6 @@
+{
+  "name": "Kavya Atelier Models",
+  "description": "Editorial and commercial modeling showcase across India's eight fashion capitals with regional talent directories, industry journal, and studio admin.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

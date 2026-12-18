@@ -1,0 +1,396 @@
+{
+  "entities": {
+    "ModelProfile": {
+      "title": "ModelProfile",
+      "description": "Represented modeling talent profile with portfolio portrait, physical measurements, editorial bio, and studio representation address.",
+      "type": "object",
+      "properties": {
+        "fullName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Model full display name."
+        },
+        "slug": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "pattern": "^[a-z0-9\\-]+$",
+          "description": "URL-safe identifier slug."
+        },
+        "citySlug": {
+          "type": "string",
+          "enum": ["noida", "delhi", "gurgaon", "mumbai", "hyderabad", "bengaluru", "gujarat", "kolkata"],
+          "description": "Regional hub slug."
+        },
+        "cityLabel": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60,
+          "description": "Display name of the city or state."
+        },
+        "division": {
+          "type": "string",
+          "enum": ["Editorial", "Runway", "Commercial", "Bridal & Couture", "Digital Talent"],
+          "description": "Modeling division specialization."
+        },
+        "imageUrl": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 150000,
+          "description": "Portrait image path, HTTPS URL, or compressed WebP data URI."
+        },
+        "heightCm": {
+          "type": "integer",
+          "description": "Height in centimeters."
+        },
+        "measurements": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 60,
+          "description": "Standard tailoring proportions (e.g. 32-24-35)."
+        },
+        "shoeSize": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 20,
+          "description": "Footwear size."
+        },
+        "hairColor": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 30,
+          "description": "Hair tone."
+        },
+        "eyeColor": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 30,
+          "description": "Eye color."
+        },
+        "bioDetails": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 1200,
+          "description": "Editorial summary, campaign credits, and runway highlights."
+        },
+        "studioAddress": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 240,
+          "description": "Studio or regional representation desk address."
+        },
+        "availability": {
+          "type": "string",
+          "enum": ["Available", "On Assignment", "By Request"],
+          "description": "Current booking availability."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["published", "draft"],
+          "description": "Publication visibility status."
+        },
+        "featured": {
+          "type": "boolean",
+          "description": "Whether highlighted in the flagship editorial grid."
+        },
+        "authorId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Admin UID who created the record."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": [
+        "fullName",
+        "slug",
+        "citySlug",
+        "cityLabel",
+        "division",
+        "imageUrl",
+        "heightCm",
+        "measurements",
+        "shoeSize",
+        "hairColor",
+        "eyeColor",
+        "bioDetails",
+        "studioAddress",
+        "availability",
+        "status",
+        "featured",
+        "authorId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "BlogPost": {
+      "title": "BlogPost",
+      "description": "Editorial journal entry covering fashion weeks, regional casting schedules, and studio production notes.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 140,
+          "description": "Article headline."
+        },
+        "slug": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 140,
+          "pattern": "^[a-z0-9\\-]+$",
+          "description": "URL-safe slug."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Runway Notes", "Casting Guide", "Regional Spotlight", "Editorial Behind the Scenes"],
+          "description": "Editorial section."
+        },
+        "citySlug": {
+          "type": "string",
+          "enum": ["all", "noida", "delhi", "gurgaon", "mumbai", "hyderabad", "bengaluru", "gujarat", "kolkata"],
+          "description": "Associated regional hub or all."
+        },
+        "coverImageUrl": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 150000,
+          "description": "Cover photograph URL or compressed WebP data URI."
+        },
+        "excerpt": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 320,
+          "description": "Short editorial summary."
+        },
+        "content": {
+          "type": "string",
+          "minLength": 20,
+          "maxLength": 8000,
+          "description": "Full journal article body."
+        },
+        "authorName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Editorial byline."
+        },
+        "readMinutes": {
+          "type": "integer",
+          "description": "Estimated reading time in minutes."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["published", "draft"],
+          "description": "Publication visibility status."
+        },
+        "authorId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Admin UID who created the post."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": [
+        "title",
+        "slug",
+        "category",
+        "citySlug",
+        "coverImageUrl",
+        "excerpt",
+        "content",
+        "authorName",
+        "readMinutes",
+        "status",
+        "authorId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "LocationOffice": {
+      "title": "LocationOffice",
+      "description": "Regional studio office details and address for each of the eight Indian modeling hubs.",
+      "type": "object",
+      "properties": {
+        "slug": {
+          "type": "string",
+          "enum": ["noida", "delhi", "gurgaon", "mumbai", "hyderabad", "bengaluru", "gujarat", "kolkata"],
+          "description": "Location identifier slug."
+        },
+        "cityName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "stateName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "studioAddress": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 260
+        },
+        "castingHours": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 80
+        },
+        "coordinatorName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "overview": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 600
+        },
+        "status": {
+          "type": "string",
+          "enum": ["published"]
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "slug",
+        "cityName",
+        "stateName",
+        "studioAddress",
+        "castingHours",
+        "coordinatorName",
+        "overview",
+        "status",
+        "updatedBy",
+        "updatedAt"
+      ]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Authorized agency administrator record.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 120
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "role", "createdAt"]
+    },
+    "SiteConfig": {
+      "title": "SiteConfig",
+      "description": "Editable agency header, homepage sections, hero/spotlight imagery, custom homepage article, trust standards, FAQs, CTA banner, and footer settings.",
+      "type": "object",
+      "properties": {
+        "header": { "type": "object" },
+        "hero": { "type": "object" },
+        "spotlight": { "type": "object" },
+        "sections": { "type": "object" },
+        "proofStats": { "type": "array" },
+        "customArticle": { "type": "object" },
+        "trust": { "type": "object" },
+        "faq": { "type": "object" },
+        "ctaBanner": { "type": "object" },
+        "footer": { "type": "object" },
+        "status": {
+          "type": "string",
+          "enum": ["published"]
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "header",
+        "hero",
+        "spotlight",
+        "sections",
+        "proofStats",
+        "customArticle",
+        "trust",
+        "faq",
+        "ctaBanner",
+        "footer",
+        "status",
+        "updatedBy",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/models/{modelId}": {
+      "schema": { "$ref": "#/entities/ModelProfile" },
+      "description": "Represented modeling talent portfolio entries."
+    },
+    "/blogPosts/{postId}": {
+      "schema": { "$ref": "#/entities/BlogPost" },
+      "description": "Agency editorial journal and casting guide articles."
+    },
+    "/locations/{locationSlug}": {
+      "schema": { "$ref": "#/entities/LocationOffice" },
+      "description": "Regional studio office details and addresses."
+    },
+    "/siteConfig/{configId}": {
+      "schema": { "$ref": "#/entities/SiteConfig" },
+      "description": "Editable agency header, homepage content, imagery, and footer configuration."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Authorized agency admin directory."
+    }
+  }
+}

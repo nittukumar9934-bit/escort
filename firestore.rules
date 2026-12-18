@@ -1,0 +1,287 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidSlug(slug, maxLen) {
+      return slug is string && slug.size() >= 2 && slug.size() <= maxLen && slug.matches('^[a-z0-9\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerified() && (
+        request.auth.token.email == 'nittukumar9934@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidCitySlug(city) {
+      return city in ['noida', 'delhi', 'gurgaon', 'mumbai', 'hyderabad', 'bengaluru', 'gujarat', 'kolkata'];
+    }
+
+    function isValidModelProfile(data) {
+      return data.keys().hasAll([
+        'fullName', 'slug', 'citySlug', 'cityLabel', 'division',
+        'imageUrl', 'heightCm', 'measurements', 'shoeSize',
+        'hairColor', 'eyeColor', 'bioDetails', 'studioAddress',
+        'availability', 'status', 'featured', 'authorId',
+        'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'fullName', 'slug', 'citySlug', 'cityLabel', 'division',
+        'imageUrl', 'heightCm', 'measurements', 'shoeSize',
+        'hairColor', 'eyeColor', 'bioDetails', 'studioAddress',
+        'availability', 'status', 'featured', 'authorId',
+        'createdAt', 'updatedAt'
+      ]) &&
+      data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 80 &&
+      isValidSlug(data.slug, 100) &&
+      isValidCitySlug(data.citySlug) &&
+      data.cityLabel is string && data.cityLabel.size() >= 2 && data.cityLabel.size() <= 60 &&
+      data.division in ['Editorial', 'Runway', 'Commercial', 'Bridal & Couture', 'Digital Talent'] &&
+      data.imageUrl is string && data.imageUrl.size() >= 5 && data.imageUrl.size() <= 150000 &&
+      data.heightCm is int && data.heightCm >= 130 && data.heightCm <= 220 &&
+      data.measurements is string && data.measurements.size() >= 3 && data.measurements.size() <= 60 &&
+      data.shoeSize is string && data.shoeSize.size() >= 2 && data.shoeSize.size() <= 20 &&
+      data.hairColor is string && data.hairColor.size() >= 2 && data.hairColor.size() <= 30 &&
+      data.eyeColor is string && data.eyeColor.size() >= 2 && data.eyeColor.size() <= 30 &&
+      data.bioDetails is string && data.bioDetails.size() >= 10 && data.bioDetails.size() <= 1200 &&
+      data.studioAddress is string && data.studioAddress.size() >= 5 && data.studioAddress.size() <= 240 &&
+      data.availability in ['Available', 'On Assignment', 'By Request'] &&
+      data.status in ['published', 'draft'] &&
+      data.featured is bool &&
+      isValidId(data.authorId) &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidBlogPost(data) {
+      return data.keys().hasAll([
+        'title', 'slug', 'category', 'citySlug', 'coverImageUrl',
+        'excerpt', 'content', 'authorName', 'readMinutes',
+        'status', 'authorId', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'title', 'slug', 'category', 'citySlug', 'coverImageUrl',
+        'excerpt', 'content', 'authorName', 'readMinutes',
+        'status', 'authorId', 'createdAt', 'updatedAt'
+      ]) &&
+      data.title is string && data.title.size() >= 4 && data.title.size() <= 140 &&
+      isValidSlug(data.slug, 140) &&
+      data.category in ['Runway Notes', 'Casting Guide', 'Regional Spotlight', 'Editorial Behind the Scenes'] &&
+      (data.citySlug == 'all' || isValidCitySlug(data.citySlug)) &&
+      data.coverImageUrl is string && data.coverImageUrl.size() >= 5 && data.coverImageUrl.size() <= 150000 &&
+      data.excerpt is string && data.excerpt.size() >= 10 && data.excerpt.size() <= 320 &&
+      data.content is string && data.content.size() >= 20 && data.content.size() <= 8000 &&
+      data.authorName is string && data.authorName.size() >= 2 && data.authorName.size() <= 80 &&
+      data.readMinutes is int && data.readMinutes >= 1 && data.readMinutes <= 60 &&
+      data.status in ['published', 'draft'] &&
+      isValidId(data.authorId) &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidLocationOffice(data, locationSlug) {
+      return data.keys().hasAll([
+        'slug', 'cityName', 'stateName', 'studioAddress',
+        'castingHours', 'coordinatorName', 'overview',
+        'status', 'updatedBy', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'slug', 'cityName', 'stateName', 'studioAddress',
+        'castingHours', 'coordinatorName', 'overview',
+        'status', 'updatedBy', 'updatedAt'
+      ]) &&
+      isValidCitySlug(data.slug) &&
+      data.slug == locationSlug &&
+      data.cityName is string && data.cityName.size() >= 2 && data.cityName.size() <= 60 &&
+      data.stateName is string && data.stateName.size() >= 2 && data.stateName.size() <= 60 &&
+      data.studioAddress is string && data.studioAddress.size() >= 5 && data.studioAddress.size() <= 260 &&
+      data.castingHours is string && data.castingHours.size() >= 4 && data.castingHours.size() <= 80 &&
+      data.coordinatorName is string && data.coordinatorName.size() >= 2 && data.coordinatorName.size() <= 80 &&
+      data.overview is string && data.overview.size() >= 10 && data.overview.size() <= 600 &&
+      data.status == 'published' &&
+      isValidId(data.updatedBy) &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidAdminRecord(data, adminUid) {
+      return data.keys().hasAll(['uid', 'email', 'role', 'createdAt']) &&
+      data.keys().hasOnly(['uid', 'email', 'role', 'createdAt']) &&
+      isValidId(data.uid) &&
+      data.uid == adminUid &&
+      data.email is string && data.email.size() >= 5 && data.email.size() <= 120 &&
+      data.role == 'admin' &&
+      data.createdAt is timestamp;
+    }
+
+    function isValidSiteConfig(data) {
+      return data.keys().hasAll([
+        'header', 'hero', 'spotlight', 'sections', 'proofStats',
+        'customArticle', 'trust', 'faq', 'ctaBanner', 'footer',
+        'status', 'updatedBy', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'header', 'hero', 'spotlight', 'sections', 'proofStats',
+        'customArticle', 'trust', 'faq', 'ctaBanner', 'footer',
+        'status', 'updatedBy', 'updatedAt'
+      ]) &&
+      data.header is map &&
+      data.header.brandName is string && data.header.brandName.size() >= 1 && data.header.brandName.size() <= 60 &&
+      data.header.logoImageUrl is string && data.header.logoImageUrl.size() <= 150000 &&
+      data.hero is map &&
+      data.hero.titlePrefix is string && data.hero.titlePrefix.size() >= 1 && data.hero.titlePrefix.size() <= 160 &&
+      data.hero.backgroundImageUrl is string && data.hero.backgroundImageUrl.size() <= 150000 &&
+      data.hero.highlights is list && data.hero.highlights.size() <= 5 &&
+      data.spotlight is map &&
+      data.spotlight.overrideImageUrl is string && data.spotlight.overrideImageUrl.size() <= 150000 &&
+      data.sections is map &&
+      data.proofStats is list && data.proofStats.size() == 4 &&
+      data.customArticle is map &&
+      data.customArticle.enabled is bool &&
+      data.customArticle.coverImageUrl is string && data.customArticle.coverImageUrl.size() <= 150000 &&
+      data.trust is map &&
+      data.trust.items is list && data.trust.items.size() == 4 &&
+      data.faq is map &&
+      data.faq.items is list && data.faq.items.size() >= 1 && data.faq.items.size() <= 12 &&
+      data.ctaBanner is map &&
+      data.footer is map &&
+      data.footer.hqAddress is string && data.footer.hqAddress.size() >= 3 && data.footer.hqAddress.size() <= 240 &&
+      data.footer.trustStrip is list && data.footer.trustStrip.size() == 4 &&
+      data.status == 'published' &&
+      isValidId(data.updatedBy) &&
+      data.updatedAt is timestamp;
+    }
+
+    match /models/{modelId} {
+      allow get: if isValidId(modelId) && (existing().status == 'published' || isAdmin());
+      allow list: if existing().status == 'published' || isAdmin();
+      allow create: if isVerified() &&
+        isValidId(modelId) &&
+        isValidModelProfile(incoming()) &&
+        incoming().authorId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+      allow update: if isVerified() &&
+        isValidId(modelId) &&
+        isValidModelProfile(incoming()) &&
+        incoming().authorId == existing().authorId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'fullName', 'slug', 'citySlug', 'cityLabel', 'division',
+          'imageUrl', 'heightCm', 'measurements', 'shoeSize',
+          'hairColor', 'eyeColor', 'bioDetails', 'studioAddress',
+          'availability', 'status', 'featured', 'updatedAt'
+        ]) &&
+        isAdmin();
+      allow delete: if isVerified() && isValidId(modelId) && isAdmin();
+    }
+
+    match /blogPosts/{postId} {
+      allow get: if isValidId(postId) && (existing().status == 'published' || isAdmin());
+      allow list: if existing().status == 'published' || isAdmin();
+      allow create: if isVerified() &&
+        isValidId(postId) &&
+        isValidBlogPost(incoming()) &&
+        incoming().authorId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+      allow update: if isVerified() &&
+        isValidId(postId) &&
+        isValidBlogPost(incoming()) &&
+        incoming().authorId == existing().authorId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'slug', 'category', 'citySlug', 'coverImageUrl',
+          'excerpt', 'content', 'authorName', 'readMinutes',
+          'status', 'updatedAt'
+        ]) &&
+        isAdmin();
+      allow delete: if isVerified() && isValidId(postId) && isAdmin();
+    }
+
+    match /locations/{locationSlug} {
+      allow get: if isValidCitySlug(locationSlug) && (existing().status == 'published' || isAdmin());
+      allow list: if existing().status == 'published' || isAdmin();
+      allow create: if isVerified() &&
+        isValidCitySlug(locationSlug) &&
+        isValidLocationOffice(incoming(), locationSlug) &&
+        incoming().updatedBy == request.auth.uid &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+      allow update: if isVerified() &&
+        isValidCitySlug(locationSlug) &&
+        isValidLocationOffice(incoming(), locationSlug) &&
+        incoming().updatedBy == request.auth.uid &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'cityName', 'stateName', 'studioAddress', 'castingHours',
+          'coordinatorName', 'overview', 'status', 'updatedBy', 'updatedAt'
+        ]) &&
+        isAdmin();
+      allow delete: if isVerified() && isValidCitySlug(locationSlug) && isAdmin();
+    }
+
+    match /siteConfig/{configId} {
+      allow get: if configId == 'main' && (resource == null || existing().status == 'published' || isAdmin());
+      allow list: if existing().status == 'published' || isAdmin();
+      allow create: if isVerified() &&
+        configId == 'main' &&
+        isValidSiteConfig(incoming()) &&
+        incoming().updatedBy == request.auth.uid &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+      allow update: if isVerified() &&
+        configId == 'main' &&
+        isValidSiteConfig(incoming()) &&
+        incoming().updatedBy == request.auth.uid &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'header', 'hero', 'spotlight', 'sections', 'proofStats',
+          'customArticle', 'trust', 'faq', 'ctaBanner', 'footer',
+          'status', 'updatedBy', 'updatedAt'
+        ]) &&
+        isAdmin();
+      allow delete: if isVerified() && configId == 'main' && isAdmin();
+    }
+
+    match /admins/{adminUid} {
+      allow get: if isVerified() && isValidId(adminUid) && (request.auth.uid == adminUid || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isVerified() &&
+        isValidId(adminUid) &&
+        isValidAdminRecord(incoming(), adminUid) &&
+        incoming().createdAt == request.time &&
+        isAdmin();
+      allow update: if false;
+      allow delete: if isVerified() && isValidId(adminUid) && isAdmin() && request.auth.uid != adminUid;
+    }
+  }
+}
