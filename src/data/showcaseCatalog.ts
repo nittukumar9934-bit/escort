@@ -8,21 +8,21 @@ import type {
 } from '../types/modeling';
 
 export const STUDIO_MEDIA_ASSETS = {
-  heroRunway: '/assets/aistudio/hero_editorial_runway_1797577466787.jpg_73db8591.jfif',
-  mumbaiPortrait: '/assets/aistudio/model_editorial_mumbai_1797577464446.jpg_737e9e02.jfif',
-  delhiPortrait: '/assets/aistudio/model_runway_delhi_1797577464400.jpg_0effbc67.jfif',
-  bengaluruPortrait: '/assets/aistudio/model_commercial_bengaluru_1797577464903.jpg_7c1e8bc8.jfif',
-  kolkataPortrait: '/assets/aistudio/model_couture_kolkata_1797577466917.jpg_4addc784.jfif',
-  backstageBlog: '/assets/aistudio/blog_backstage_studio_1797577466428_d841ae6d.jfif',
-  noidaCasualPortrait: '/assets/aistudio/__Actress_Without_Makeup_______b48df6ac.jfif',
-  noidaMirrorPortrait: '/assets/aistudio/Maanasa_Choudhury_a5b850d4.jfif',
-  hyderabadSareePortrait: '/assets/aistudio/download__14__44d3afdf.jfif',
-  gurgaonClosePortrait: '/assets/aistudio/download__13__f8b3e723.jfif',
-  gujaratSunsetPortrait: '/assets/aistudio/download__12__15177c56.jfif',
-  mumbaiEveningPortrait: '/assets/aistudio/download__11__a5972c62.jfif',
-  bengaluruOutdoorPortrait: '/assets/aistudio/download__4__17b9ff86.jfif',
-  delhiCafePortrait: '/assets/aistudio/download__3__95ec47e6.jfif',
-  gurgaonBrickPortrait: '/assets/aistudio/download__2__a81e2592.jfif',
+  heroRunway: '/assets/showcase/showcase_hero.jpg',
+  mumbaiPortrait: '/assets/showcase/model_mumbai_tara.jpg',
+  delhiPortrait: '/assets/showcase/model_delhi_aarohi.jpg',
+  bengaluruPortrait: '/assets/showcase/model_bengaluru_diya.jpg',
+  kolkataPortrait: '/assets/showcase/model_kolkata_ishani.jpg',
+  backstageBlog: '/assets/showcase/showcase_backstage.jpg',
+  noidaCasualPortrait: '/assets/showcase/model_noida_aanya.jpg',
+  noidaMirrorPortrait: '/assets/showcase/model_noida_dipti.jpg',
+  hyderabadSareePortrait: '/assets/showcase/model_hyderabad_niharika.jpg',
+  gurgaonClosePortrait: '/assets/showcase/model_gurgaon_myra.jpg',
+  gujaratSunsetPortrait: '/assets/showcase/model_gujarat_zoya.jpg',
+  mumbaiEveningPortrait: '/assets/showcase/model_mumbai_rhea.jpg',
+  bengaluruOutdoorPortrait: '/assets/showcase/model_bengaluru_sanaaya.jpg',
+  delhiCafePortrait: '/assets/showcase/model_delhi_kiara.jpg',
+  gurgaonBrickPortrait: '/assets/showcase/model_gurgaon_naina.jpg',
 } as const;
 
 export const STUDIO_PRESET_IMAGES = [

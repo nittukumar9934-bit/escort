@@ -86,7 +86,7 @@ export function BlogPage({
             src={activePost.coverImageUrl}
             alt={activePost.title}
             fallbackTitle={activePost.category}
-            className="w-full h-full object-cover"
+            className="w-full h-full object-cover object-top"
           />
         </div>
 
@@ -219,7 +219,7 @@ export function BlogPage({
                       src={post.coverImageUrl}
                       alt={post.title}
                       fallbackTitle={post.category}
-                      className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+                      className="w-full h-full object-cover object-top transition-transform duration-300 group-hover:scale-[1.02]"
                     />
                   </button>
                   <div className="p-6 flex-1 flex flex-col justify-between gap-4">
