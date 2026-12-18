@@ -7,22 +7,38 @@ import type {
   SiteConfig,
 } from '../types/modeling';
 
+import heroRunwayImg from '../assets/showcase/showcase_hero.jpg';
+import backstageBlogImg from '../assets/showcase/showcase_backstage.jpg';
+import mumbaiPortraitImg from '../assets/showcase/model_mumbai_tara.jpg';
+import delhiPortraitImg from '../assets/showcase/model_delhi_aarohi.jpg';
+import bengaluruPortraitImg from '../assets/showcase/model_bengaluru_diya.jpg';
+import kolkataPortraitImg from '../assets/showcase/model_kolkata_ishani.jpg';
+import noidaCasualPortraitImg from '../assets/showcase/model_noida_aanya.jpg';
+import noidaMirrorPortraitImg from '../assets/showcase/model_noida_dipti.jpg';
+import hyderabadSareePortraitImg from '../assets/showcase/model_hyderabad_niharika.jpg';
+import gurgaonClosePortraitImg from '../assets/showcase/model_gurgaon_myra.jpg';
+import gujaratSunsetPortraitImg from '../assets/showcase/model_gujarat_zoya.jpg';
+import mumbaiEveningPortraitImg from '../assets/showcase/model_mumbai_rhea.jpg';
+import bengaluruOutdoorPortraitImg from '../assets/showcase/model_bengaluru_sanaaya.jpg';
+import delhiCafePortraitImg from '../assets/showcase/model_delhi_kiara.jpg';
+import gurgaonBrickPortraitImg from '../assets/showcase/model_gurgaon_naina.jpg';
+
 export const STUDIO_MEDIA_ASSETS = {
-  heroRunway: '/assets/showcase/showcase_hero.jpg',
-  mumbaiPortrait: '/assets/showcase/model_mumbai_tara.jpg',
-  delhiPortrait: '/assets/showcase/model_delhi_aarohi.jpg',
-  bengaluruPortrait: '/assets/showcase/model_bengaluru_diya.jpg',
-  kolkataPortrait: '/assets/showcase/model_kolkata_ishani.jpg',
-  backstageBlog: '/assets/showcase/showcase_backstage.jpg',
-  noidaCasualPortrait: '/assets/showcase/model_noida_aanya.jpg',
-  noidaMirrorPortrait: '/assets/showcase/model_noida_dipti.jpg',
-  hyderabadSareePortrait: '/assets/showcase/model_hyderabad_niharika.jpg',
-  gurgaonClosePortrait: '/assets/showcase/model_gurgaon_myra.jpg',
-  gujaratSunsetPortrait: '/assets/showcase/model_gujarat_zoya.jpg',
-  mumbaiEveningPortrait: '/assets/showcase/model_mumbai_rhea.jpg',
-  bengaluruOutdoorPortrait: '/assets/showcase/model_bengaluru_sanaaya.jpg',
-  delhiCafePortrait: '/assets/showcase/model_delhi_kiara.jpg',
-  gurgaonBrickPortrait: '/assets/showcase/model_gurgaon_naina.jpg',
+  heroRunway: heroRunwayImg,
+  mumbaiPortrait: mumbaiPortraitImg,
+  delhiPortrait: delhiPortraitImg,
+  bengaluruPortrait: bengaluruPortraitImg,
+  kolkataPortrait: kolkataPortraitImg,
+  backstageBlog: backstageBlogImg,
+  noidaCasualPortrait: noidaCasualPortraitImg,
+  noidaMirrorPortrait: noidaMirrorPortraitImg,
+  hyderabadSareePortrait: hyderabadSareePortraitImg,
+  gurgaonClosePortrait: gurgaonClosePortraitImg,
+  gujaratSunsetPortrait: gujaratSunsetPortraitImg,
+  mumbaiEveningPortrait: mumbaiEveningPortraitImg,
+  bengaluruOutdoorPortrait: bengaluruOutdoorPortraitImg,
+  delhiCafePortrait: delhiCafePortraitImg,
+  gurgaonBrickPortrait: gurgaonBrickPortraitImg,
 } as const;
 
 export const STUDIO_PRESET_IMAGES = [

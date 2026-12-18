@@ -3,6 +3,23 @@ import { Camera } from 'lucide-react';
 import { STUDIO_MEDIA_ASSETS } from '../data/showcaseCatalog';
 
 const LEGACY_IMAGE_FALLBACKS: Record<string, string> = {
+  // Static /assets/showcase/*.jpg string paths (resolve to Vite-bundled hashed assets)
+  '/assets/showcase/showcase_hero.jpg': STUDIO_MEDIA_ASSETS.heroRunway,
+  '/assets/showcase/showcase_backstage.jpg': STUDIO_MEDIA_ASSETS.backstageBlog,
+  '/assets/showcase/model_mumbai_tara.jpg': STUDIO_MEDIA_ASSETS.mumbaiPortrait,
+  '/assets/showcase/model_delhi_aarohi.jpg': STUDIO_MEDIA_ASSETS.delhiPortrait,
+  '/assets/showcase/model_bengaluru_diya.jpg': STUDIO_MEDIA_ASSETS.bengaluruPortrait,
+  '/assets/showcase/model_kolkata_ishani.jpg': STUDIO_MEDIA_ASSETS.kolkataPortrait,
+  '/assets/showcase/model_noida_aanya.jpg': STUDIO_MEDIA_ASSETS.noidaCasualPortrait,
+  '/assets/showcase/model_noida_dipti.jpg': STUDIO_MEDIA_ASSETS.noidaMirrorPortrait,
+  '/assets/showcase/model_hyderabad_niharika.jpg': STUDIO_MEDIA_ASSETS.hyderabadSareePortrait,
+  '/assets/showcase/model_gurgaon_myra.jpg': STUDIO_MEDIA_ASSETS.gurgaonClosePortrait,
+  '/assets/showcase/model_gujarat_zoya.jpg': STUDIO_MEDIA_ASSETS.gujaratSunsetPortrait,
+  '/assets/showcase/model_mumbai_rhea.jpg': STUDIO_MEDIA_ASSETS.mumbaiEveningPortrait,
+  '/assets/showcase/model_bengaluru_sanaaya.jpg': STUDIO_MEDIA_ASSETS.bengaluruOutdoorPortrait,
+  '/assets/showcase/model_delhi_kiara.jpg': STUDIO_MEDIA_ASSETS.delhiCafePortrait,
+  '/assets/showcase/model_gurgaon_naina.jpg': STUDIO_MEDIA_ASSETS.gurgaonBrickPortrait,
+
   // Legacy /src/assets/images paths (including .jfif snapshot files)
   '/src/assets/images/hero_editorial_runway_1797577466787.jpg': STUDIO_MEDIA_ASSETS.heroRunway,
   '/src/assets/images/model_editorial_mumbai_1797577464446.jpg': STUDIO_MEDIA_ASSETS.mumbaiPortrait,
@@ -30,6 +47,19 @@ const LEGACY_IMAGE_FALLBACKS: Record<string, string> = {
   '/assets/aistudio/download__2__a81e2592.jfif': STUDIO_MEDIA_ASSETS.gurgaonBrickPortrait,
 };
 
+function resolveEditorialSrc(raw: string): string {
+  const trimmed = raw.trim();
+  if (!trimmed) return '';
+  if (LEGACY_IMAGE_FALLBACKS[trimmed]) return LEGACY_IMAGE_FALLBACKS[trimmed];
+  try {
+    const pathname = new URL(trimmed).pathname;
+    if (LEGACY_IMAGE_FALLBACKS[pathname]) return LEGACY_IMAGE_FALLBACKS[pathname];
+  } catch {
+    // Not an absolute URL; leave as-is
+  }
+  return trimmed;
+}
+
 interface EditorialImageProps {
   src: string;
   alt: string;
@@ -44,8 +74,7 @@ export function EditorialImage({
   className = 'w-full h-full object-cover object-top',
 }: EditorialImageProps) {
   const [failed, setFailed] = useState(false);
-  const trimmedSrc = src.trim();
-  const resolvedSrc = LEGACY_IMAGE_FALLBACKS[trimmedSrc] || trimmedSrc;
+  const resolvedSrc = resolveEditorialSrc(src);
 
   useEffect(() => {
     setFailed(false);
